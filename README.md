@@ -108,21 +108,30 @@ Supabase (one project)
   ├─ watches / watch_metrics / watch_runs / watch_series
   ├─ Auth: anonymous or magic link
   ├─ RLS: owner writes, unlisted reads by share token
-  └─ Cron: expire + purge
-      ▲
-      │ service role
-Hosted runner
-  └─ earth observe ... --json
+  ├─ Cron: run due watches + expire + purge
+  └─ Edge Function: execute the resolved plan
+      │
+      └─ Copernicus Statistical API
 
 Viewer (one app, /w/:slug)
   └─ reads Supabase, never provisions infrastructure
 ```
+
+The CLI resolves the semantic observation (collection, evalscript, bands,
+resolution, interval) into a portable plan and stores it in the watch row. The
+Supabase Edge Function only executes that plan: it gets a CDSE token, posts the
+request, normalizes the series, and sets `next_run_at`. The catalog stays in
+`earth-cli`; Supabase does not need a second implementation.
+
+A small worker running the `earth` binary is the fallback if a plan needs a
+capability the Edge Function cannot provide.
 
 What this deliberately does **not** do:
 
 - one Supabase project per watch;
 - one Vercel project per watch;
 - an API server between the CLI and Supabase;
+- a GitHub Actions runner as the production runtime;
 - a permanent dashboard for a two-week question.
 
 ## Roadmap
@@ -131,8 +140,8 @@ What this deliberately does **not** do:
 | --- | --- |
 | **v0 · now** | Spec, schema, landing page, static viewer, YAML runner. |
 | **v0.1** | `earth watch` in `earth-cli`: local apply, run, get, list, delete. |
-| **v0.2** | Supabase migrations + RLS + TTL purge + a live viewer. |
-| **v0.3** | Hosted runner (GitHub Actions or a small worker), YAML in Git. |
+| **v0.2** | Supabase migrations + RLS + TTL purge + a live viewer + the resolved plan. |
+| **v0.3** | Supabase Cron + Edge Function runtime, YAML in Git. |
 | **v1.0** | Teams, more providers, threshold alerts, quotas. |
 
 ## Layout

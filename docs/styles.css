@@ -1661,3 +1661,16 @@ p {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.arch-note {
+  max-width: 860px;
+  margin: 16px 0 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.arch-note strong {
+  color: var(--accent);
+  font-weight: 500;
+}

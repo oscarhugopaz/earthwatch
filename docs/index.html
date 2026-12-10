@@ -285,7 +285,7 @@
           <span class="step">03</span>
           <div>
             <h3>Observe</h3>
-            <p>The runner calls <code>earth observe</code> on schedule. Series land in Supabase. The share page reads them.</p>
+            <p>The hosted runtime executes the resolved plan on schedule. Series land in Supabase. The share page reads them.</p>
           </div>
         </li>
         <li class="reveal">
@@ -305,7 +305,7 @@
         <p class="section-lede">
           The obvious version of this idea creates a Supabase project and a Vercel app
           per watch. That version breaks on the second user. Earthwatch uses one
-          Supabase project, row-level isolation, and a shared runner.
+          Supabase project, row-level isolation, and a shared runtime.
         </p>
       </div>
 
@@ -325,8 +325,8 @@
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-node">
             <span class="arch-label">Runtime</span>
-            <strong>Runner</strong>
-            <small>GitHub Actions · worker</small>
+            <strong>Runtime</strong>
+            <small>Supabase Cron · Edge Function</small>
           </div>
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-node">
@@ -338,9 +338,14 @@
         <div class="arch-foot">
           <span><i class="arch-dot"></i> One project, not one per watch</span>
           <span><i class="arch-dot"></i> RLS per owner</span>
-          <span><i class="arch-dot"></i> Service-role runner</span>
+          <span><i class="arch-dot"></i> Cron + Edge Function</span>
           <span><i class="arch-dot"></i> TTL purge</span>
         </div>
+        <p class="arch-note">
+          The CLI resolves each observation into a portable plan. Supabase Cron
+          executes it with an Edge Function. No GitHub Actions, no per-watch
+          worker, no laptop left running.
+        </p>
       </div>
 
       <div class="quote reveal">
@@ -409,8 +414,8 @@
         <div class="roadmap-item">
           <span class="roadmap-tag">v0.3</span>
           <div>
-            <h3>Hosted runner</h3>
-            <p>GitHub Actions or a container worker. YAML in Git, runs on schedule, no laptop required.</p>
+            <h3>Hosted runtime</h3>
+            <p>Supabase Cron + Edge Function executes the resolved plan. YAML in Git, runs on schedule, no laptop required.</p>
           </div>
         </div>
         <div class="roadmap-item">
