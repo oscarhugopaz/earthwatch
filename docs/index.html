@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earthwatch — Watch the Earth. Then let it go.</title>
+  <meta name="description" content="Earthwatch turns a YAML file into an ephemeral Earth observation: an area, a few metrics, a cadence, and a TTL. Apply it from the CLI. Share the view. Let it expire.">
+  <meta property="og:title" content="Earthwatch — Watch the Earth. Then let it go.">
+  <meta property="og:description" content="Ephemeral Earth observation, defined as code. A YAML watch, a CLI, a live series, a TTL.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oscarhugopaz.github.io/earthwatch/">
+  <meta property="og:image" content="https://oscarhugopaz.github.io/earthwatch/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#07100c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <a class="brand" href="./" aria-label="Earthwatch home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="5.5" fill="currentColor"/>
+        <ellipse cx="16" cy="16" rx="14" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-28 16 16)"/>
+        <circle cx="27.5" cy="8.5" r="1.8" fill="currentColor"/>
+      </svg>
+      <span>earthwatch</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#spec">Spec</a>
+      <a href="#interfaces">Interfaces</a>
+      <a href="#lifecycle">Lifecycle</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/oscarhugopaz/earthwatch" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub
+    </a>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="dot"></span> Earth observation as code</div>
+        <h1>Watch the Earth.<br><em>Then let it go.</em></h1>
+        <p class="lede">
+          Earthwatch turns a YAML file into a live watch over any patch of Earth.
+          Define the area, the metrics, the cadence, and a TTL. Apply it from the CLI.
+          Share the view. When the TTL ends, it disappears.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href="#spec">Read the spec <span aria-hidden="true">→</span></a>
+          <a class="button button-ghost" href="https://github.com/oscarhugopaz/earthwatch" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+        <ul class="badges" aria-label="Properties">
+          <li>CLI-first</li>
+          <li>YAML-native</li>
+          <li>Ephemeral by design</li>
+        </ul>
+        <a class="viewer-link" href="viewer.html">Open the viewer prototype <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="hero-visual reveal" aria-label="Example Earthwatch">
+        <article class="watch-card">
+          <header class="watch-head">
+            <div>
+              <p class="watch-kicker">Watch · Vineyard</p>
+              <h2>Valle de Colchagua</h2>
+            </div>
+            <span class="status"><span class="pulse"></span> active</span>
+          </header>
+
+          <div class="map" aria-hidden="true">
+            <svg viewBox="0 0 640 330" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <radialGradient id="mapGlow" cx="50%" cy="45%" r="70%">
+                  <stop offset="0%" stop-color="#163b2a"/>
+                  <stop offset="100%" stop-color="#0a1711"/>
+                </radialGradient>
+                <pattern id="mapGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#c8f56a" stroke-opacity=".07" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="640" height="330" fill="url(#mapGlow)"/>
+              <rect width="640" height="330" fill="url(#mapGrid)"/>
+              <g fill="none" stroke="#6f9b7f" stroke-opacity=".34" stroke-width="1.2">
+                <path d="M-30 268 C 70 235 120 170 218 184 S 350 258 466 218 S 610 120 690 142"/>
+                <path d="M-20 296 C 86 262 148 202 238 214 S 366 284 472 246 S 618 156 700 174"/>
+                <path d="M-40 240 C 62 210 118 142 214 156 S 348 230 468 190 S 616 92 702 112"/>
+                <path d="M-30 212 C 60 186 118 116 210 130 S 346 202 470 162 S 620 64 708 84"/>
+                <path d="M-20 184 C 62 160 124 92 212 106 S 344 176 470 136 S 624 38 714 58"/>
+              </g>
+              <g fill="#c8f56a" fill-opacity=".7">
+                <circle cx="268" cy="186" r="2.4"/>
+                <circle cx="322" cy="204" r="1.8"/>
+                <circle cx="384" cy="181" r="2.2"/>
+                <circle cx="430" cy="214" r="1.6"/>
+                <circle cx="246" cy="232" r="1.5"/>
+              </g>
+              <rect x="226" y="152" width="252" height="132" rx="4" fill="#c8f56a" fill-opacity=".05" stroke="#c8f56a" stroke-opacity=".85" stroke-width="1.5" stroke-dasharray="7 6"/>
+              <g font-family="JetBrains Mono, monospace" font-size="11" fill="#c8f56a">
+                <text x="238" y="146">-70.8, -33.6</text>
+                <text x="392" y="300" text-anchor="end">-70.4, -33.3</text>
+              </g>
+              <g font-family="JetBrains Mono, monospace" font-size="10" fill="#8fa89a">
+                <text x="430" y="168">SENTINEL-2 L2A</text>
+                <text x="238" y="272">46 SCENES · 90 DAYS</text>
+              </g>
+            </svg>
+            <div class="map-scale"><span></span> 10 km</div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head">
+              <span>NDVI <span class="muted">· P10D</span></span>
+              <span>90d mean <strong>0.27</strong></span>
+            </div>
+            <svg id="ndvi-chart" class="chart" viewBox="0 0 560 120" preserveAspectRatio="none" role="img" aria-label="NDVI series from September to December 2026"></svg>
+            <div class="chart-axis"><span>11 Sep</span><span>10 Dec</span></div>
+          </div>
+
+          <div class="watch-stats">
+            <div><span>Scenes</span><strong>46</strong></div>
+            <div><span>Mean cloud</span><strong>58.9%</strong></div>
+            <div><span>Best scene</span><strong>13 Nov</strong></div>
+            <div><span>Expires</span><strong class="accent">13d</strong></div>
+          </div>
+        </article>
+
+        <div class="terminal" aria-label="Terminal example">
+          <div class="terminal-bar">
+            <span class="traffic"></span><span class="traffic"></span><span class="traffic"></span>
+            <em>earthwatch — zsh</em>
+          </div>
+          <pre><code><span class="prompt">$</span> earthwatch apply examples/vineyard.yaml
+<span class="ok">✓</span> watch <b>vineyard</b> applied
+<span class="dim">  area      -70.8,-33.6,-70.4,-33.3</span>
+<span class="dim">  metrics   vegetation, moisture</span>
+<span class="dim">  window    90d · every 24h · ttl 14d</span>
+<span class="accent">  first run queued · expires in 13d</span>
+<span class="dim">  share     earthwatch.app/w/vineyard-9f3k</span>
+<span class="cursor">▌</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="spec">
+      <div class="section-head reveal">
+        <p class="kicker">01 · The spec</p>
+        <h2>The watch is the unit.</h2>
+        <p class="section-lede">
+          A watch is a small contract with the planet: where to look, what to measure,
+          how often, and how long it should live. One file. Reviewable, versionable,
+          and boring in the best way.
+        </p>
+      </div>
+
+      <div class="spec-grid">
+        <div class="code-card reveal">
+          <div class="code-head">
+            <span class="file"><span class="file-dot"></span> earthwatch.yaml</span>
+            <button class="copy" type="button" data-copy="yaml-spec">Copy</button>
+          </div>
+          <pre class="yaml"><code id="yaml-spec"><span class="y-key">apiVersion</span>: earthwatch/v1
+<span class="y-key">kind</span>: Watch
+<span class="y-key">metadata</span>:
+  <span class="y-key">name</span>: vineyard
+<span class="y-key">spec</span>:
+  <span class="y-key">area</span>:
+    <span class="y-key">bbox</span>: [<span class="y-num">-70.8</span>, <span class="y-num">-33.6</span>, <span class="y-num">-70.4</span>, <span class="y-num">-33.3</span>]
+  <span class="y-key">metrics</span>:
+    - <span class="y-key">observation</span>: vegetation
+    - <span class="y-key">observation</span>: moisture
+  <span class="y-key">window</span>: <span class="y-str">90d</span>
+  <span class="y-key">every</span>: <span class="y-str">24h</span>
+  <span class="y-key">ttl</span>: <span class="y-str">14d</span>
+  <span class="y-key">visibility</span>: <span class="y-str">unlisted</span></code></pre>
+          <div class="code-foot">
+            <span>Earthwatch spec v0</span>
+            <a href="https://github.com/oscarhugopaz/earthwatch/blob/main/schema/earthwatch.schema.json" target="_blank" rel="noopener">JSON Schema →</a>
+          </div>
+        </div>
+
+        <div class="field-list reveal">
+          <div class="field">
+            <code>area.bbox</code>
+            <p>The patch of Earth to watch. A bounding box in WGS84, or a GeoJSON file in the CLI.</p>
+          </div>
+          <div class="field">
+            <code>metrics[]</code>
+            <p>One to three semantic observations: vegetation, flood, moisture, temperature, burnt area, and more.</p>
+          </div>
+          <div class="field">
+            <code>window</code>
+            <p>How much history each run looks at. The runner upserts the series, so runs are idempotent.</p>
+          </div>
+          <div class="field">
+            <code>every</code>
+            <p>Cadence. A watch is not a streaming firehose; daily is usually enough.</p>
+          </div>
+          <div class="field">
+            <code>ttl</code>
+            <p>The point of the whole thing. A watch that ends stops costing money and stops collecting dust.</p>
+          </div>
+          <div class="field">
+            <code>visibility</code>
+            <p><span class="mono">unlisted</span> by default. Share the link; don't publish the farm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="interfaces">
+      <div class="section-head reveal">
+        <p class="kicker">02 · Interfaces</p>
+        <h2>Two ways in. One contract.</h2>
+        <p class="section-lede">
+          Use the CLI when you are exploring. Keep the YAML in Git when you want
+          the watch to be reviewable. Both produce the same watch.
+        </p>
+      </div>
+
+      <div class="interface-grid">
+        <article class="interface-card reveal">
+          <div class="interface-top">
+            <span class="interface-icon" aria-hidden="true">⌘</span>
+            <h3>From the CLI</h3>
+          </div>
+          <p>Apply, inspect, run, and kill a watch without leaving the terminal.</p>
+          <div class="mini-code">
+            <pre><code><span class="prompt">$</span> earth watch apply -f earthwatch.yaml
+<span class="prompt">$</span> earth watch get vineyard --watch
+<span class="prompt">$</span> earth watch list
+<span class="prompt">$</span> earth watch delete vineyard</code></pre>
+            <button class="copy copy-mini" type="button" data-copy="cli-commands">Copy</button>
+          </div>
+          <p class="note">v0 ships with <code>earthwatch apply</code>. The <code>earth watch</code> subcommand lands next.</p>
+        </article>
+
+        <article class="interface-card reveal">
+          <div class="interface-top">
+            <span class="interface-icon" aria-hidden="true">⌥</span>
+            <h3>From Git</h3>
+          </div>
+          <p>Keep the watch next to the code it belongs to. Review it in a pull request. Apply it in CI.</p>
+          <div class="mini-code">
+            <pre><code><span class="prompt">$</span> git add earthwatch.yaml
+<span class="prompt">$</span> git commit -m <span class="y-str">"watch: vineyard"</span>
+<span class="prompt">$</span> git push
+<span class="ok">✓</span> watch reconciled</code></pre>
+            <button class="copy copy-mini" type="button" data-copy="git-commands">Copy</button>
+          </div>
+          <p class="note">The spec is the source of truth. The CLI is the control plane.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="lifecycle">
+      <div class="section-head reveal">
+        <p class="kicker">03 · Lifecycle</p>
+        <h2>Born from a file. Gone by design.</h2>
+      </div>
+
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="step">01</span>
+          <div>
+            <h3>Define</h3>
+            <p>Write the area, metrics, cadence, and TTL. Validate it locally before spending a single processing unit.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="step">02</span>
+          <div>
+            <h3>Apply</h3>
+            <p>The CLI creates a row, a schedule, and a share token. No database to provision. No app to deploy.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="step">03</span>
+          <div>
+            <h3>Observe</h3>
+            <p>The runner calls <code>earth observe</code> on schedule. Series land in Supabase. The share page reads them.</p>
+          </div>
+        </li>
+        <li class="reveal">
+          <span class="step">04</span>
+          <div>
+            <h3>Expire</h3>
+            <p>The TTL ends. The page becomes a tombstone. The data is purged. The planet doesn't miss the dashboard.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="section-head reveal">
+        <p class="kicker">04 · Architecture</p>
+        <h2>One backend. Many watches.</h2>
+        <p class="section-lede">
+          The obvious version of this idea creates a Supabase project and a Vercel app
+          per watch. That version breaks on the second user. Earthwatch uses one
+          Supabase project, row-level isolation, and a shared runner.
+        </p>
+      </div>
+
+      <div class="arch reveal">
+        <div class="arch-row">
+          <div class="arch-node">
+            <span class="arch-label">Interface</span>
+            <strong>earth watch</strong>
+            <small>CLI · YAML · Git</small>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node arch-node-accent">
+            <span class="arch-label">State</span>
+            <strong>Supabase</strong>
+            <small>Postgres · Auth · RLS · Cron</small>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <span class="arch-label">Runtime</span>
+            <strong>Runner</strong>
+            <small>GitHub Actions · worker</small>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <span class="arch-label">Engine</span>
+            <strong>earth observe</strong>
+            <small>Copernicus · Sentinel</small>
+          </div>
+        </div>
+        <div class="arch-foot">
+          <span><i class="arch-dot"></i> One project, not one per watch</span>
+          <span><i class="arch-dot"></i> RLS per owner</span>
+          <span><i class="arch-dot"></i> Service-role runner</span>
+          <span><i class="arch-dot"></i> TTL purge</span>
+        </div>
+      </div>
+
+      <div class="quote reveal">
+        <p>“The interesting part is not the database. It is the decision that the database should disappear.”</p>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="section-head reveal">
+        <p class="kicker">05 · Why ephemeral</p>
+        <h2>Not every observation needs to be permanent.</h2>
+      </div>
+
+      <div class="why-grid">
+        <article class="why-card reveal">
+          <span class="why-icon">◎</span>
+          <h3>Cost</h3>
+          <p>A watch that ends stops spending processing units. The TTL is a budget guardrail, not an afterthought.</p>
+        </article>
+        <article class="why-card reveal">
+          <span class="why-icon">◌</span>
+          <h3>Privacy</h3>
+          <p>A bounding box can reveal a farm, a mine, or a home. Unlisted by default. Purged when the watch ends.</p>
+        </article>
+        <article class="why-card reveal">
+          <span class="why-icon">⌁</span>
+          <h3>Clarity</h3>
+          <p>No graveyard of dashboards nobody owns. Every watch has a purpose, an owner, and an end date.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="roadmap">
+      <div class="section-head reveal">
+        <p class="kicker">06 · Status</p>
+        <h2>Built in public at Supabase Builder Day.</h2>
+        <p class="section-lede">
+          This repo is the first milestone: the spec, the landing page, and a working
+          YAML runner. The hosted runtime is next. No vaporware claims.
+        </p>
+      </div>
+
+      <div class="roadmap reveal">
+        <div class="roadmap-item current">
+          <span class="roadmap-tag">v0 · now</span>
+          <div>
+            <h3>Spec + landing + runner</h3>
+            <p>YAML watch definition, JSON Schema, examples, and a thin <code>earthwatch apply</code> runner that calls <code>earth observe</code>.</p>
+          </div>
+          <span class="roadmap-state">You are here</span>
+        </div>
+        <div class="roadmap-item">
+          <span class="roadmap-tag">v0.1</span>
+          <div>
+            <h3><code>earth watch</code> in earth-cli</h3>
+            <p>Local mode: apply, run, get, list, delete. The same spec, inside the CLI you already use.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <span class="roadmap-tag">v0.2</span>
+          <div>
+            <h3>Supabase + share page + TTL</h3>
+            <p>One project, RLS, a read-only <code>/w/:slug</code> page, and a cron job that expires and purges.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <span class="roadmap-tag">v0.3</span>
+          <div>
+            <h3>Hosted runner</h3>
+            <p>GitHub Actions or a container worker. YAML in Git, runs on schedule, no laptop required.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <span class="roadmap-tag">v1.0</span>
+          <div>
+            <h3>Teams, providers, alerts</h3>
+            <p>More EO providers, thresholds and webhooks, quotas, and shared workspaces.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <div>
+        <a class="brand" href="./" aria-label="Earthwatch home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="5.5" fill="currentColor"/>
+            <ellipse cx="16" cy="16" rx="14" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-28 16 16)"/>
+            <circle cx="27.5" cy="8.5" r="1.8" fill="currentColor"/>
+          </svg>
+          <span>earthwatch</span>
+        </a>
+        <p class="footer-note">Ephemeral Earth observation, defined as code.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/oscarhugopaz/earthwatch" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">earth-cli</a>
+        <a href="https://github.com/oscarhugopaz/earthwatch/blob/main/README.md" target="_blank" rel="noopener">Docs</a>
+        <a href="https://github.com/oscarhugopaz/earthwatch/blob/main/schema/earthwatch.schema.json" target="_blank" rel="noopener">Schema</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Built on <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">earth-cli</a>. Data from Copernicus. Watches expire; the idea doesn't.</span>
+      <span>An independent project. Not affiliated with Earthwatch Institute.</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

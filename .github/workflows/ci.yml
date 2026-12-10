@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Build
+        run: go build ./...
+      - name: Test
+        run: go test ./...
+      - name: Validate examples
+        run: |
+          go build -o bin/earthwatch ./cmd/earthwatch
+          ./bin/earthwatch validate examples/vineyard.yaml
+          ./bin/earthwatch validate examples/rotterdam-flood.yaml
+          ./bin/earthwatch validate examples/santiago-heat.yaml
