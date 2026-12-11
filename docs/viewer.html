@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vineyard — Earthwatch</title>
+  <meta name="description" content="A basic Earthwatch viewer prototype: an ephemeral Earth observation over a vineyard in Chile.">
+  <meta name="theme-color" content="#07100c">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="viewer-page">
+  <header class="nav">
+    <a class="brand" href="./" aria-label="Earthwatch home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="5.5" fill="currentColor"/>
+        <ellipse cx="16" cy="16" rx="14" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-28 16 16)"/>
+        <circle cx="27.5" cy="8.5" r="1.8" fill="currentColor"/>
+      </svg>
+      <span>earthwatch</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html#spec">Spec</a>
+      <a href="index.html#supabase">Supabase</a>
+      <a href="index.html#viewer">Viewer</a>
+      <a href="index.html#architecture">Architecture</a>
+      <a href="index.html#roadmap">Roadmap</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub
+    </a>
+  </header>
+
+  <main class="viewer" data-viewer>
+    <header class="viewer-top">
+      <div>
+        <p class="kicker">Watch · <span data-watch-visibility>unlisted</span></p>
+        <h1 data-watch-title>Valle de Colchagua</h1>
+        <p class="viewer-sub"><span data-watch-area>Valle de Colchagua, Chile</span> · <span data-watch-cadence>90d window · every 24h</span></p>
+      </div>
+      <div class="viewer-status">
+        <span class="status"><span class="pulse"></span> <span data-watch-status>active</span></span>
+        <span class="viewer-expires">expires <strong data-watch-expires>24 Dec</strong></span>
+      </div>
+    </header>
+
+    <div class="viewer-grid">
+      <div class="viewer-map" aria-hidden="true">
+        <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="viewerGlow" cx="50%" cy="45%" r="70%">
+              <stop offset="0%" stop-color="#163b2a"/>
+              <stop offset="100%" stop-color="#0a1711"/>
+            </radialGradient>
+            <pattern id="viewerGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#c8f56a" stroke-opacity=".07" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="800" height="420" fill="url(#viewerGlow)"/>
+          <rect width="800" height="420" fill="url(#viewerGrid)"/>
+          <g fill="none" stroke="#6f9b7f" stroke-opacity=".34" stroke-width="1.2">
+            <path d="M-30 330 C 90 290 150 210 270 228 S 440 320 580 268 S 720 150 830 178"/>
+            <path d="M-20 368 C 106 324 180 250 296 266 S 456 352 590 302 S 730 190 840 216"/>
+            <path d="M-40 298 C 76 260 146 178 264 194 S 436 286 582 236 S 726 118 842 144"/>
+            <path d="M-30 264 C 74 232 146 148 260 164 S 432 250 584 200 S 730 86 848 112"/>
+            <path d="M-20 230 C 78 200 152 118 262 134 S 430 218 584 170 S 734 54 854 80"/>
+          </g>
+          <g fill="#c8f56a" fill-opacity=".7">
+            <circle cx="330" cy="232" r="2.8"/>
+            <circle cx="398" cy="254" r="2.1"/>
+            <circle cx="474" cy="228" r="2.5"/>
+            <circle cx="532" cy="268" r="1.9"/>
+            <circle cx="304" cy="290" r="1.8"/>
+          </g>
+          <rect x="278" y="188" width="314" height="166" rx="4" fill="#c8f56a" fill-opacity=".05" stroke="#c8f56a" stroke-opacity=".85" stroke-width="1.5" stroke-dasharray="7 6"/>
+          <g font-family="JetBrains Mono, monospace" font-size="12" fill="#c8f56a">
+            <text x="292" y="180">-70.8, -33.6</text>
+            <text x="578" y="374" text-anchor="end">-70.4, -33.3</text>
+          </g>
+          <g font-family="JetBrains Mono, monospace" font-size="11" fill="#8fa89a">
+            <text x="540" y="206">SENTINEL-2 L2A</text>
+            <text x="292" y="342">46 SCENES · 90 DAYS</text>
+          </g>
+        </svg>
+        <div class="map-scale"><span></span> 10 km</div>
+      </div>
+
+      <aside class="viewer-meta" aria-label="Watch metadata">
+        <div><span>Provider</span><strong>Copernicus CDSE</strong></div>
+        <div><span>Source</span><strong>Sentinel-2 L2A</strong></div>
+        <div><span>Window</span><strong>90d</strong></div>
+        <div><span>Cadence</span><strong>24h</strong></div>
+        <div><span>TTL</span><strong>14d</strong></div>
+        <div><span>BBox</span><strong class="mono" data-watch-bbox>-70.8, -33.6, -70.4, -33.3</strong></div>
+      </aside>
+    </div>
+
+    <section class="viewer-metrics" data-metrics aria-label="Watch metrics"></section>
+
+    <p class="viewer-note">
+      Static prototype · Single watch layout · <span data-source>live Copernicus CDSE run via earth-cli</span>.
+      The live viewer reads Supabase with row-level security; this page reads a JSON snapshot.
+      The same workspace can also render the portfolio and embed layouts.
+    </p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-main">
+      <div>
+        <a class="brand" href="./" aria-label="Earthwatch home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="5.5" fill="currentColor"/>
+            <ellipse cx="16" cy="16" rx="14" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-28 16 16)"/>
+            <circle cx="27.5" cy="8.5" r="1.8" fill="currentColor"/>
+          </svg>
+          <span>earthwatch</span>
+        </a>
+        <p class="footer-note">Open-source Earth observation infrastructure. Your Supabase, your viewer, your data.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Landing</a>
+        <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">earth-cli</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Open source. No central account. Built on <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">earth-cli</a> and Copernicus.</span>
+      <span>An independent project. Not affiliated with Earthwatch Institute.</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
