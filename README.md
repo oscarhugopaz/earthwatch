@@ -1,4 +1,4 @@
-# Earthwatch
+# earth watch
 
 This repository was created for **Supabase Builder Day Santiago 2026** to satisfy the same-day repository rule.
 
