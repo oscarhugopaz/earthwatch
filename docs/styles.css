@@ -256,15 +256,20 @@ p {
 
 .hero h1 {
   margin-bottom: 26px;
-  font-size: clamp(3rem, 6.4vw, 5.9rem);
+  font-size: clamp(2.9rem, 5vw, 4.5rem);
   font-weight: 600;
-  line-height: 0.94;
+  line-height: 0.98;
   letter-spacing: -0.055em;
 }
 
 .hero h1 em {
+  display: block;
+  margin-top: 0.06em;
   color: var(--accent);
+  font-size: 0.78em;
   font-style: normal;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
 }
 
 .lede {
