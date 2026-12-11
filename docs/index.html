@@ -21,26 +21,12 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        radial-gradient(ellipse 65% 45% at 15% 0%, rgba(94, 234, 212, 0.07), transparent 60%),
-        radial-gradient(ellipse 55% 40% at 90% 0%, rgba(200, 245, 106, 0.06), transparent 60%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: var(--sans);
       font-size: 16px;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(200, 245, 106, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(200, 245, 106, 0.03) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 10%, transparent 78%);
     }
     main {
       position: relative;
@@ -116,8 +102,6 @@
     </ul>
 
     <p><code>earth watch</code> is part of <strong>earth-cli</strong>, an open-source CLI and reference stack for ephemeral Earth observation. It runs on your own Supabase project and your own hosting; there is no central account.</p>
-
-    <hr>
 
     <h2>What Supabase does</h2>
 
