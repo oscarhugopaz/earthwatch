@@ -58,3 +58,12 @@ jobs:
           }
           console.log('Plan example valid');
           NODE
+      - name: Check Edge Function
+        working-directory: supabase/functions/run-watches
+        run: npx -y deno check index.ts
+      - name: Test Edge Function helpers
+        working-directory: supabase/functions/run-watches
+        run: npx -y deno test lib_test.ts
+      - name: Lint Edge Function
+        working-directory: supabase/functions/run-watches
+        run: npx -y deno lint index.ts lib.ts lib_test.ts

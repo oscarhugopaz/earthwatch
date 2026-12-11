@@ -18,11 +18,13 @@ $ earth watch up -f earthwatch.yaml --viewer vercel
   first run queued · expires in 14d
 ```
 
-**Status: v0 + Phase 1 blueprint.** This repository was started at Supabase
+**Status: v0 + Phase 2 runtime.** This repository was started at Supabase
 Builder Day. Phase 0 shipped the spec, landing page, static viewer, and a thin
-YAML runner. Phase 1 adds the Supabase schema, RLS, quotas, TTL, share-token
-RPC, and the resolved-plan contract. The Edge Function, `earth watch init`, and
-the viewer deployer are next. See [PLAN.md](PLAN.md) for the phases.
+YAML runner. Phase 1 added the Supabase schema, RLS, quotas, TTL, share-token
+RPC, and the resolved-plan contract. Phase 2 adds the `run-watches` Edge
+Function: it claims due watches, executes plans against CDSE, and writes the
+series. The CDSE request/response path is validated live. `earth watch init`,
+`earth watch apply`, and the viewer deployer are next. See [PLAN.md](PLAN.md).
 
 - Landing page: <https://oscarhugopaz.github.io/earthwatch/>
 - Viewer prototype: <https://oscarhugopaz.github.io/earthwatch/viewer.html>
@@ -68,6 +70,8 @@ apply to your project:
 - [`docs/plan.md`](docs/plan.md): the portable resolved-plan contract.
 - [`schema/plan.schema.json`](schema/plan.schema.json): JSON Schema for a plan.
 - [`examples/plan.ndvi.json`](examples/plan.ndvi.json): a real NDVI plan.
+- [`functions/run-watches/`](supabase/functions/run-watches/): the hosted
+  executor, its Deno tests, and the manual invoke/cron docs.
 
 Manual apply today:
 
@@ -247,6 +251,9 @@ internal/runner/         earth observe invocation
 examples/                example watches
 schema/                  JSON Schema for earthwatch.yaml
 docs/                    GitHub Pages landing + static viewer
+supabase/                schema, RLS, and the run-watches Edge Function
+  migrations/
+  functions/run-watches/
 data/                    generated snapshots (git-ignored, except the demo)
 ```
 

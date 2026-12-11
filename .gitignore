@@ -3,3 +3,4 @@ dist/
 data/*.json
 !data/.gitkeep
 .DS_Store
+node_modules/

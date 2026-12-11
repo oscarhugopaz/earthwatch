@@ -29,27 +29,55 @@ The migration creates:
 - `earthwatch_get_watch_by_share_token()` for unlisted viewer links;
 - a profile bootstrap trigger on `auth.users`.
 
-## What the CLI will add
+## Edge Function
 
-- Phase 2: the `run-watches` Edge Function and the pg_cron schedule.
-- Phase 3: `earth watch init` applies this migration, deploys the function,
-  sets the CDSE secrets, and creates the cron schedule.
-- Phase 4: `earth watch apply` writes the workspace, watch, metrics, and
-  resolved plans with the user's JWT.
-- Phase 5: the viewer reads the project with the anon key and RLS, or through
-  `earthwatch_get_watch_by_share_token` for unlisted links.
+The Phase 2 runner lives in [`functions/run-watches/`](functions/run-watches/).
+It claims due watches, executes their resolved plans against the Copernicus
+Statistical API, and writes `watch_runs` and `watch_series`.
+
+Manual deploy:
+
+```console
+$ supabase functions deploy run-watches
+$ supabase secrets set \
+    CDSE_CLIENT_ID=... \
+    CDSE_CLIENT_SECRET=... \
+    EARTHWATCH_RUNNER_SECRET=...
+```
+
+See [`functions/run-watches/README.md`](functions/run-watches/README.md) for the
+invoke contract, maintenance mode, cron SQL, and the Deno tests. The CDSE
+request/response path was validated live; the Supabase write path is verified
+end-to-end in Phase 3.
+
+## What `earth watch init` will add
+
+- apply this migration;
+- deploy `run-watches`;
+- set the CDSE and runner secrets;
+- create the pg_cron schedules;
+- verify the project and print the function URL.
+
+`earth watch apply` (Phase 4) then writes the workspace, watch, metrics, and
+resolved plans with the user's JWT. The viewer (Phase 5) reads the project with
+the anon key and RLS, or through `earthwatch_get_watch_by_share_token` for
+unlisted links.
 
 ## Secrets
 
-The plan contains no secrets. The Edge Function (Phase 2) will use:
+The plan contains no secrets. The Edge Function uses:
 
 - `CDSE_CLIENT_ID`
 - `CDSE_CLIENT_SECRET`
+- `EARTHWATCH_RUNNER_SECRET` (recommended; sent as `x-earthwatch-secret`)
 
 Set them with:
 
 ```console
-$ supabase secrets set CDSE_CLIENT_ID=... CDSE_CLIENT_SECRET=...
+$ supabase secrets set \
+    CDSE_CLIENT_ID=... \
+    CDSE_CLIENT_SECRET=... \
+    EARTHWATCH_RUNNER_SECRET=...
 ```
 
 Never put the service role key in the viewer or the CLI. The service role is

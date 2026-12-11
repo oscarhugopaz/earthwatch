@@ -33,18 +33,19 @@ The schema and contract that `earth watch init` will apply to a user's project.
 reviewable, and the plan schema validates the NDVI example. Live apply is
 verified in Phase 3.
 
-## Phase 2 — Edge Function executor
+## Phase 2 — Edge Function executor · done (code + CDSE live)
 
-- [ ] `run-watches` Edge Function: claim due watches, read metric plans.
-- [ ] CDSE OAuth client credentials, cached per invocation.
-- [ ] Statistical API request from the resolved plan.
-- [ ] Normalize intervals into `watch_series`; record `watch_runs`.
-- [ ] Update `next_run_at` / `last_error`; partial results stay honest.
-- [ ] Cron schedule (pg_cron + pg_net) and a manual invoke path.
-- [ ] Fixture test for plan → request → normalized series.
+- [x] `run-watches` Edge Function: claim due watches, read metric plans.
+- [x] CDSE OAuth client credentials, cached per invocation.
+- [x] Statistical API request from the resolved plan (validated live).
+- [x] Normalize intervals into `watch_series`; record `watch_runs`.
+- [x] Update `next_run_at` / `last_error`; partial results stay honest.
+- [ ] Cron schedule (pg_cron + pg_net). Deferred to Phase 3: it needs the project ref and runner secret. The manual invoke path and SQL example are documented.
+- [x] Fixture test for plan → request → normalized series.
 
-**Done when:** a watch created in a test project produces a real series without
-a laptop or GitHub Actions involved.
+**Done when:** the CDSE request/response path is validated live, the helper
+tests pass, and the function type-checks. The Supabase write path is verified
+end-to-end in Phase 3.
 
 ## Phase 3 — `earth watch init`
 
