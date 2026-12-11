@@ -2,23 +2,27 @@
 
 **Ephemeral Earth observation, defined as code.**
 
-Earthwatch turns a YAML file into a watch over a patch of Earth: an area, one or
-more observations, a cadence, and a TTL. Apply it from the CLI. Share a live
-view. When the TTL ends, the watch disappears.
+Earthwatch is an **open-source CLI and reference stack** that turns a YAML file
+into a watch over a patch of Earth: an area, one or more observations, a cadence,
+and a TTL. It runs on **your own Supabase**, with a viewer **you host yourself**.
+No central account. No shared database. No vendor lock-in.
+
+The product principle: **a YAML file or one CLI command.** The CLI does the
+wiring: schema, RLS, Edge Function, Cron, and viewer deployment.
 
 ```console
-$ earthwatch apply examples/vineyard.yaml
-✓ watch vineyard applied
-  area      -70.8,-33.6,-70.4,-33.3
-  metrics   vegetation, moisture
-  window    90d · every 24h · ttl 14d
-  output    data/vineyard.json
+$ earth watch up -f earthwatch.yaml --viewer vercel
+✓ supabase ready    your-project.supabase.co
+✓ watch vineyard    applied · 2 metrics
+✓ viewer deployed   my-earthwatch.vercel.app
+  first run queued · expires in 14d
 ```
 
 **Status: v0.** This repository was started at Supabase Builder Day. The first
 milestone is the spec, the landing page, a static viewer, and a thin YAML
 runner that calls [`earth-cli`](https://github.com/oscarhugopaz/earth-cli). The
-hosted Supabase runtime and the `earth watch` subcommand are next.
+BYO Supabase runtime, the `earth watch` subcommand, and the viewer deployer are
+next.
 
 - Landing page: <https://oscarhugopaz.github.io/earthwatch/>
 - Viewer prototype: <https://oscarhugopaz.github.io/earthwatch/viewer.html>
@@ -35,9 +39,24 @@ growing season. A flood response needs one for two weeks. A construction site
 needs one until the project ends. Earthwatch makes the watch a small, disposable
 resource: define it in Git, apply it from the CLI, share the view, let it expire.
 
-The important design decision: **a watch is a row, not a database.** One
+The important design decision: **a watch is a row, not a database.** Each user's
 Supabase project holds many watches with row-level security. The CLI and the
-viewer talk to Supabase directly. There is no API in the middle.
+viewer talk to that project directly. There is no API in the middle, and no
+central Earthwatch database.
+
+## Bring your own
+
+Earthwatch is infrastructure, not a SaaS:
+
+- **your Supabase project** — the schema, RLS, Edge Function, Cron, and data;
+- **your Copernicus credentials** — the processing units are yours;
+- **your hosting** — Vercel, GitHub Pages, Supabase Storage, or a static export;
+- **your viewer** — a static build pointed at your Supabase URL and anon key;
+- **your exit** — delete the project and everything goes with it.
+
+The CLI is the installer and the control plane. It runs locally with your
+credentials and never sends your data to a central service. `--print` and
+`--dry-run` show the SQL and the commands before applying them.
 
 ## A watch
 
@@ -74,10 +93,61 @@ The full list of observations is the one implemented by `earth-cli`:
 `sulfur-dioxide`, `aerosol`, `soil-moisture`, `land-cover`, `water-quality`,
 `water-temperature`, and `chlorophyll`.
 
+## Viewer
+
+A watch comes with a viewer, but not a deployment. Every user gets a
+**workspace**: a handle, a URL, a theme, and one of three layouts.
+
+| Layout | URL | What it is |
+| --- | --- | --- |
+| Single watch | `/w/:slug` | A focused page for one observation. |
+| Portfolio | `/u/:handle` | All public watches in one place. |
+| Embed | `/embed/:slug` | A compact widget for the user's own site. |
+
+```sql
+workspaces (
+  id uuid primary key,
+  owner_id uuid references auth.users,
+  handle text unique,          -- oscar
+  display_name text,
+  theme jsonb,                 -- accent, logo, title
+  default_view text,           -- single | portfolio | embed
+  custom_domain text,          -- optional
+  created_at timestamptz
+)
+```
+
+The CLI deploys the viewer to **your** hosting:
+
+```console
+$ earth watch viewer deploy --target vercel
+$ earth watch viewer deploy --target github-pages
+$ earth watch viewer deploy --target supabase-storage
+```
+
+The workspace is a row in your Supabase, not a Vercel project. Unlisted watches
+use a random `share_token`; public watches are readable with the anon key and
+RLS; private watches require the owner. A custom domain points to your viewer
+deployment. If you prefer, export the static build and host it anywhere.
+
+## Target CLI
+
+```console
+$ earth watch init --supabase <project-ref>
+$ earth watch apply -f earthwatch.yaml
+$ earth watch viewer deploy --target vercel
+```
+
+`init` applies the schema, RLS, Edge Function, and Cron to your project. `apply`
+resolves the observation and creates the watch. `viewer deploy` builds the
+static viewer and deploys it to your hosting. The CLI prints the SQL and the
+commands with `--print`/`--dry-run` before touching anything.
+
 ## Quick start (v0 runner)
 
-Requirements: Go 1.26+, `earth` in your `PATH`, and Copernicus credentials
-configured for `earth-cli`.
+This is the local bootstrap: it proves the YAML and the viewer snapshot before
+the BYO Supabase runtime lands. Requirements: Go 1.26+, `earth` in your `PATH`,
+and Copernicus credentials configured for `earth-cli`.
 
 ```console
 $ go build -o bin/earthwatch ./cmd/earthwatch
@@ -104,7 +174,7 @@ earthwatch.yaml
 earth watch / earthwatch apply
       │  Supabase Auth + REST (RLS)
       ▼
-Supabase (one project)
+Your Supabase (one project per user)
   ├─ watches / watch_metrics / watch_runs / watch_series
   ├─ Auth: anonymous or magic link
   ├─ RLS: owner writes, unlisted reads by share token
@@ -113,12 +183,13 @@ Supabase (one project)
       │
       └─ Copernicus Statistical API
 
-Viewer (one app, /w/:slug)
-  └─ reads Supabase, never provisions infrastructure
+Your viewer (static build, your hosting)
+  ├─ /w/:slug · /u/:handle · /embed/:slug · /dashboard
+  └─ reads your Supabase, never provisions infrastructure
 ```
 
 The CLI resolves the semantic observation (collection, evalscript, bands,
-resolution, interval) into a portable plan and stores it in the watch row. The
+resolution, interval) into a portable plan and stores it in the watch row. Your
 Supabase Edge Function only executes that plan: it gets a CDSE token, posts the
 request, normalizes the series, and sets `next_run_at`. The catalog stays in
 `earth-cli`; Supabase does not need a second implementation.
@@ -128,6 +199,7 @@ capability the Edge Function cannot provide.
 
 What this deliberately does **not** do:
 
+- a central Earthwatch database or account;
 - one Supabase project per watch;
 - one Vercel project per watch;
 - an API server between the CLI and Supabase;
@@ -139,10 +211,11 @@ What this deliberately does **not** do:
 | Version | Scope |
 | --- | --- |
 | **v0 · now** | Spec, schema, landing page, static viewer, YAML runner. |
-| **v0.1** | `earth watch` in `earth-cli`: local apply, run, get, list, delete. |
-| **v0.2** | Supabase migrations + RLS + TTL purge + a live viewer + the resolved plan. |
-| **v0.3** | Supabase Cron + Edge Function runtime, YAML in Git. |
-| **v1.0** | Teams, more providers, threshold alerts, quotas. |
+| **v0.1** | `earth watch init`: apply schema, RLS, Edge Function, and Cron to your Supabase. |
+| **v0.2** | `earth watch apply`: resolved plan, watches, share tokens, TTL, first run. |
+| **v0.3** | `earth watch viewer deploy`: Vercel, GitHub Pages, or Supabase Storage. |
+| **v0.4** | Workspaces + three viewer layouts + custom domains. |
+| **v1.0** | More providers, threshold alerts, team workspaces, viewer themes. |
 
 ## Layout
 

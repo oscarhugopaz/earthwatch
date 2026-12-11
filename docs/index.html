@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Earthwatch — Watch the Earth. Then let it go.</title>
-  <meta name="description" content="Earthwatch turns a YAML file into an ephemeral Earth observation: an area, a few metrics, a cadence, and a TTL. Apply it from the CLI. Share the view. Let it expire.">
+  <meta name="description" content="Earthwatch is an open-source CLI that turns a YAML file into an ephemeral Earth observation running on your own Supabase, with a viewer you host yourself.">
   <meta property="og:title" content="Earthwatch — Watch the Earth. Then let it go.">
-  <meta property="og:description" content="Ephemeral Earth observation, defined as code. A YAML watch, a CLI, a live series, a TTL.">
+  <meta property="og:description" content="Open-source Earth observation infrastructure. A YAML watch, your Supabase, your viewer, a TTL.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://oscarhugopaz.github.io/earthwatch/">
   <meta property="og:image" content="https://oscarhugopaz.github.io/earthwatch/og.png">
@@ -34,6 +34,7 @@
       <a href="#spec">Spec</a>
       <a href="#interfaces">Interfaces</a>
       <a href="#lifecycle">Lifecycle</a>
+      <a href="#viewer">Viewer</a>
       <a href="#architecture">Architecture</a>
       <a href="#roadmap">Roadmap</a>
     </nav>
@@ -46,21 +47,21 @@
   <main id="main">
     <section class="hero">
       <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="dot"></span> Earth observation as code</div>
+        <div class="eyebrow"><span class="dot"></span> Open-source Earth observation infrastructure</div>
         <h1>Watch the Earth.<br><em>Then let it go.</em></h1>
         <p class="lede">
-          Earthwatch turns a YAML file into a live watch over any patch of Earth.
-          Define the area, the metrics, the cadence, and a TTL. Apply it from the CLI.
-          Share the view. When the TTL ends, it disappears.
+          Earthwatch is an open-source CLI that turns a YAML file into a live watch
+          over any patch of Earth. It runs on your own Supabase, with a viewer you
+          host yourself. No central account. No shared database.
         </p>
         <div class="actions">
           <a class="button button-primary" href="#spec">Read the spec <span aria-hidden="true">→</span></a>
-          <a class="button button-ghost" href="https://github.com/oscarhugopaz/earthwatch" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="button button-ghost" href="#start">Get started</a>
         </div>
         <ul class="badges" aria-label="Properties">
-          <li>CLI-first</li>
-          <li>YAML-native</li>
-          <li>Ephemeral by design</li>
+          <li>Open source</li>
+          <li>Bring your own Supabase</li>
+          <li>Bring your own hosting</li>
         </ul>
         <a class="viewer-link" href="viewer.html">Open the viewer prototype <span aria-hidden="true">→</span></a>
       </div>
@@ -135,15 +136,13 @@
         <div class="terminal" aria-label="Terminal example">
           <div class="terminal-bar">
             <span class="traffic"></span><span class="traffic"></span><span class="traffic"></span>
-            <em>earthwatch — zsh</em>
+            <em>earth — zsh</em>
           </div>
-          <pre><code><span class="prompt">$</span> earthwatch apply examples/vineyard.yaml
-<span class="ok">✓</span> watch <b>vineyard</b> applied
-<span class="dim">  area      -70.8,-33.6,-70.4,-33.3</span>
-<span class="dim">  metrics   vegetation, moisture</span>
-<span class="dim">  window    90d · every 24h · ttl 14d</span>
-<span class="accent">  first run queued · expires in 13d</span>
-<span class="dim">  share     viewer.html · unlisted</span>
+          <pre><code><span class="prompt">$</span> earth watch up -f earthwatch.yaml --viewer vercel
+<span class="ok">✓</span> supabase ready    <span class="dim">your-project.supabase.co</span>
+<span class="ok">✓</span> watch vineyard    <span class="dim">applied · 2 metrics</span>
+<span class="ok">✓</span> viewer deployed   <span class="dim">my-earthwatch.vercel.app</span>
+<span class="accent">  first run queued · expires in 14d</span>
 <span class="cursor">▌</span></code></pre>
         </div>
       </div>
@@ -220,8 +219,9 @@
         <p class="kicker">02 · Interfaces</p>
         <h2>Two ways in. One contract.</h2>
         <p class="section-lede">
-          Use the CLI when you are exploring. Keep the YAML in Git when you want
-          the watch to be reviewable. Both produce the same watch.
+          Use the CLI when you are exploring. Keep the YAML in a file or in Git
+          when you want the watch to be reviewable. Both produce the same watch.
+          Git is optional; the CLI is the only runtime dependency.
         </p>
       </div>
 
@@ -233,10 +233,10 @@
           </div>
           <p>Apply, inspect, run, and kill a watch without leaving the terminal.</p>
           <div class="mini-code">
-            <pre><code><span class="prompt">$</span> earth watch apply -f earthwatch.yaml
-<span class="prompt">$</span> earth watch get vineyard --watch
-<span class="prompt">$</span> earth watch list
-<span class="prompt">$</span> earth watch delete vineyard</code></pre>
+            <pre><code><span class="prompt">$</span> earth watch init --supabase &lt;project&gt;
+<span class="prompt">$</span> earth watch apply -f earthwatch.yaml
+<span class="prompt">$</span> earth watch viewer deploy --target vercel
+<span class="prompt">$</span> earth watch get vineyard --watch</code></pre>
             <button class="copy copy-mini" type="button" data-copy="cli-commands">Copy</button>
           </div>
           <p class="note">v0 ships with <code>earthwatch apply</code>. The <code>earth watch</code> subcommand lands next.</p>
@@ -245,17 +245,18 @@
         <article class="interface-card reveal">
           <div class="interface-top">
             <span class="interface-icon" aria-hidden="true">⌥</span>
-            <h3>From Git</h3>
+            <h3>From a file</h3>
           </div>
-          <p>Keep the watch next to the code it belongs to. Review it in a pull request. Apply it in CI.</p>
+          <p>Write the YAML once. Apply it from the CLI, commit it if you want, or hand it to a teammate.</p>
           <div class="mini-code">
-            <pre><code><span class="prompt">$</span> git add earthwatch.yaml
-<span class="prompt">$</span> git commit -m <span class="y-str">"watch: vineyard"</span>
-<span class="prompt">$</span> git push
-<span class="ok">✓</span> watch reconciled</code></pre>
-            <button class="copy copy-mini" type="button" data-copy="git-commands">Copy</button>
+            <pre><code><span class="prompt">$</span> earth watch up -f earthwatch.yaml --viewer vercel
+<span class="ok">✓</span> supabase ready
+<span class="ok">✓</span> watch applied
+<span class="ok">✓</span> viewer deployed
+<span class="dim">  my-earthwatch.vercel.app/w/vineyard</span></code></pre>
+            <button class="copy copy-mini" type="button" data-copy="file-commands">Copy</button>
           </div>
-          <p class="note">The spec is the source of truth. The CLI is the control plane.</p>
+          <p class="note">Git is optional. The YAML is the contract; the CLI does the rest.</p>
         </article>
       </div>
     </section>
@@ -278,34 +279,146 @@
           <span class="step">02</span>
           <div>
             <h3>Apply</h3>
-            <p>The CLI creates a row, a schedule, and a share token. No database to provision. No app to deploy.</p>
+            <p>The CLI applies the schema to your Supabase, creates the watch, and returns a viewer URL. No central account. No database for us to provision.</p>
           </div>
         </li>
         <li class="reveal">
           <span class="step">03</span>
           <div>
             <h3>Observe</h3>
-            <p>The hosted runtime executes the resolved plan on schedule. Series land in Supabase. The share page reads them.</p>
+            <p>Your Supabase Cron + Edge Function executes the resolved plan. Series land in your Supabase. Your viewer reads them.</p>
           </div>
         </li>
         <li class="reveal">
           <span class="step">04</span>
           <div>
             <h3>Expire</h3>
-            <p>The TTL ends. The page becomes a tombstone. The data is purged. The planet doesn't miss the dashboard.</p>
+            <p>The TTL ends. Your page becomes a tombstone. Your data is purged. Your project, your rules.</p>
           </div>
         </li>
       </ol>
     </section>
 
+    <section class="section" id="viewer">
+      <div class="section-head reveal">
+        <p class="kicker">04 · Viewer</p>
+        <h2>Your viewer. Your hosting.</h2>
+        <p class="section-lede">
+          The CLI deploys a static viewer to your Vercel, your GitHub Pages, or your
+          Supabase Storage. Pick a layout; the data stays in your Supabase. No
+          central account, no viewer to babysit.
+        </p>
+      </div>
+
+      <div class="workspace reveal">
+        <div class="workspace-top">
+          <span class="workspace-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="workspace-url">my-earthwatch.vercel.app</span>
+          <span class="workspace-live"><span class="pulse"></span> your hosting</span>
+        </div>
+
+        <div class="workspace-tabs" role="tablist" aria-label="Viewer layouts">
+          <button class="workspace-tab active" type="button" role="tab" aria-selected="true" data-viewer-tab="single">Single watch</button>
+          <button class="workspace-tab" type="button" role="tab" aria-selected="false" data-viewer-tab="portfolio">Portfolio</button>
+          <button class="workspace-tab" type="button" role="tab" aria-selected="false" data-viewer-tab="embed">Embed</button>
+          <span class="workspace-tab-note">layout is a setting · hosting is yours</span>
+        </div>
+
+        <div class="workspace-panels">
+          <div class="workspace-panel active" role="tabpanel" data-viewer-panel="single">
+            <div class="panel-single">
+              <div class="panel-single-copy">
+                <p class="panel-kicker">Watch · Vineyard</p>
+                <h3>Valle de Colchagua</h3>
+                <p>NDVI and NDMI, 90 days, 46 scenes. The focused view for one observation. Share the link; no login for the viewer.</p>
+                <div class="panel-stats">
+                  <span><b>0.27</b> 90d mean</span>
+                  <span><b>58.9%</b> cloud</span>
+                  <span><b>13d</b> left</span>
+                </div>
+              </div>
+              <div class="panel-single-chart">
+                <svg viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="panelFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#c8f56a" stop-opacity=".18"/>
+                      <stop offset="100%" stop-color="#c8f56a" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 80 L40 70 L80 74 L120 52 L160 46 L200 58 L240 44 L280 50 L320 30 L360 40 L360 120 L0 120 Z" fill="url(#panelFill)"/>
+                  <path d="M0 80 L40 70 L80 74 L120 52 L160 46 L200 58 L240 44 L280 50 L320 30 L360 40" fill="none" stroke="#c8f56a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="workspace-panel" role="tabpanel" data-viewer-panel="portfolio">
+            <div class="panel-portfolio">
+              <article class="mini-watch">
+                <span class="mini-kicker">Vineyard</span>
+                <strong>Valle de Colchagua</strong>
+                <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 L25 32 L50 34 L75 22 L100 18 L125 26 L150 16 L175 20 L200 10" fill="none" stroke="#c8f56a" stroke-width="2" stroke-linecap="round"/></svg>
+                <span class="mini-meta">NDVI · 0.27</span>
+              </article>
+              <article class="mini-watch">
+                <span class="mini-kicker">Flood</span>
+                <strong>Rotterdam delta</strong>
+                <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L25 36 L50 28 L75 32 L100 20 L125 24 L150 14 L175 18 L200 12" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/></svg>
+                <span class="mini-meta">MNDWI · 0.18</span>
+              </article>
+              <article class="mini-watch">
+                <span class="mini-kicker">Heat</span>
+                <strong>Santiago core</strong>
+                <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 L25 24 L50 18 L75 30 L100 28 L125 34 L150 30 L175 38 L200 34" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>
+                <span class="mini-meta">LST · 31.4°C</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="workspace-panel" role="tabpanel" data-viewer-panel="embed">
+            <div class="embed-preview">
+              <article class="embed-card">
+                <div class="embed-head"><span>Earthwatch · vineyard</span><span class="status"><span class="pulse"></span> live</span></div>
+                <strong>Valle de Colchagua</strong>
+                <svg viewBox="0 0 320 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 L32 44 L64 48 L96 32 L128 28 L160 38 L192 24 L224 30 L256 18 L288 24 L320 14" fill="none" stroke="#c8f56a" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <div class="embed-foot"><span>NDVI 0.27</span><span>90d</span><span>your-viewer</span></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="viewer-notes">
+        <div><span>01</span><p><strong>Single watch.</strong> A focused page for one observation. Share the link; the viewer needs no account.</p></div>
+        <div><span>02</span><p><strong>Portfolio.</strong> All your public watches in one viewer, with a handle like <code>my-earthwatch.vercel.app/u/oscar</code>.</p></div>
+        <div><span>03</span><p><strong>Embed.</strong> A compact widget for your own site. Custom domains come later.</p></div>
+      </div>
+
+      <div class="hosting-row">
+        <div>
+          <span>Vercel</span>
+          <code>earth watch viewer deploy --target vercel</code>
+        </div>
+        <div>
+          <span>GitHub Pages</span>
+          <code>earth watch viewer deploy --target github-pages</code>
+        </div>
+        <div>
+          <span>Supabase Storage</span>
+          <code>earth watch viewer deploy --target supabase-storage</code>
+        </div>
+      </div>
+      <p class="hosting-note">The preview above is a static demo. The CLI builds the same viewer with your Supabase URL and deploys it to the target you choose.</p>
+    </section>
+
     <section class="section" id="architecture">
       <div class="section-head reveal">
-        <p class="kicker">04 · Architecture</p>
-        <h2>One backend. Many watches.</h2>
+        <p class="kicker">05 · Architecture</p>
+        <h2>Your Supabase. Your runtime.</h2>
         <p class="section-lede">
-          The obvious version of this idea creates a Supabase project and a Vercel app
-          per watch. That version breaks on the second user. Earthwatch uses one
-          Supabase project, row-level isolation, and a shared runtime.
+          Earthwatch is not a central service. The CLI applies the schema to your
+          Supabase project, deploys the Edge Function, and points your viewer at it.
+          Your data never touches our database, because there isn't one.
         </p>
       </div>
 
@@ -319,43 +432,43 @@
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-node arch-node-accent">
             <span class="arch-label">State</span>
-            <strong>Supabase</strong>
-            <small>Postgres · Auth · RLS · Cron</small>
+            <strong>Your Supabase</strong>
+            <small>Postgres · Auth · RLS</small>
           </div>
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-node">
             <span class="arch-label">Runtime</span>
-            <strong>Runtime</strong>
-            <small>Supabase Cron · Edge Function</small>
+            <strong>Your Cron</strong>
+            <small>Edge Function · resolved plan</small>
           </div>
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-node">
             <span class="arch-label">Engine</span>
-            <strong>earth observe</strong>
-            <small>Copernicus · Sentinel</small>
+            <strong>Copernicus</strong>
+            <small>Sentinel · Statistical API</small>
           </div>
         </div>
         <div class="arch-foot">
-          <span><i class="arch-dot"></i> One project, not one per watch</span>
+          <span><i class="arch-dot"></i> One project per user</span>
           <span><i class="arch-dot"></i> RLS per owner</span>
-          <span><i class="arch-dot"></i> Cron + Edge Function</span>
+          <span><i class="arch-dot"></i> No central database</span>
           <span><i class="arch-dot"></i> TTL purge</span>
         </div>
         <p class="arch-note">
-          The CLI resolves each observation into a portable plan. Supabase Cron
-          executes it with an Edge Function. No GitHub Actions, no per-watch
-          worker, no laptop left running.
+          The CLI resolves each observation into a portable plan. Your Supabase
+          Cron executes it with an Edge Function. Your viewer is a static build
+          deployed to your hosting. The only shared thing is the open-source code.
         </p>
       </div>
 
       <div class="quote reveal">
-        <p>“The interesting part is not the database. It is the decision that the database should disappear.”</p>
+        <p>“The infrastructure is open source. The data is yours. The watch is disposable.”</p>
       </div>
     </section>
 
     <section class="section" id="why">
       <div class="section-head reveal">
-        <p class="kicker">05 · Why ephemeral</p>
+        <p class="kicker">06 · Why ephemeral</p>
         <h2>Not every observation needs to be permanent.</h2>
       </div>
 
@@ -363,28 +476,65 @@
         <article class="why-card reveal">
           <span class="why-icon">◎</span>
           <h3>Cost</h3>
-          <p>A watch that ends stops spending processing units. The TTL is a budget guardrail, not an afterthought.</p>
+          <p>Your processing units, your budget. A watch that ends stops spending. The TTL is a guardrail, not an afterthought.</p>
         </article>
         <article class="why-card reveal">
           <span class="why-icon">◌</span>
           <h3>Privacy</h3>
-          <p>A bounding box can reveal a farm, a mine, or a home. Unlisted by default. Purged when the watch ends.</p>
+          <p>Your Supabase, your data. A bounding box can reveal a farm or a home. Unlisted by default. Purged when the watch ends.</p>
         </article>
         <article class="why-card reveal">
           <span class="why-icon">⌁</span>
           <h3>Clarity</h3>
-          <p>No graveyard of dashboards nobody owns. Every watch has a purpose, an owner, and an end date.</p>
+          <p>No central graveyard of dashboards. Every watch has a purpose, an owner, and an end date.</p>
         </article>
       </div>
     </section>
 
+    <section class="section" id="start">
+      <div class="section-head reveal">
+        <p class="kicker">07 · Get started</p>
+        <h2>Install the CLI. Bring your Supabase.</h2>
+        <p class="section-lede">
+          Today: clone the repo, build the v0 runner, and apply a watch. Next: the
+          same flow with <code>earth watch</code>, your Supabase, and your hosting.
+        </p>
+      </div>
+
+      <div class="start-grid">
+        <div class="code-card reveal">
+          <div class="code-head"><span class="file"><span class="file-dot"></span> v0 · today</span></div>
+          <pre class="yaml"><code><span class="prompt">$</span> git clone https://github.com/oscarhugopaz/earthwatch
+<span class="prompt">$</span> cd earthwatch
+<span class="prompt">$</span> go build -o bin/earthwatch ./cmd/earthwatch
+<span class="prompt">$</span> ./bin/earthwatch apply examples/vineyard.yaml</code></pre>
+          <div class="code-foot"><span>Requires earth-cli + Copernicus credentials</span></div>
+        </div>
+
+        <div class="code-card reveal">
+          <div class="code-head"><span class="file"><span class="file-dot"></span> target · BYO Supabase</span></div>
+          <pre class="yaml"><code><span class="prompt">$</span> earth watch init --supabase &lt;project&gt;
+<span class="prompt">$</span> earth watch up -f earthwatch.yaml --viewer vercel
+<span class="dim">  ✓ schema applied to your Supabase</span>
+<span class="dim">  ✓ watch created</span>
+<span class="dim">  ✓ viewer deployed to your Vercel</span>
+<span class="accent">  my-earthwatch.vercel.app/w/vineyard</span></code></pre>
+          <div class="code-foot"><span>No central account · no shared database</span></div>
+        </div>
+      </div>
+
+      <p class="start-note">The CLI is open source. The target: a Go binary, a Supabase account, and your hosting. No central account.</p>
+    </section>
+
     <section class="section" id="roadmap">
       <div class="section-head reveal">
-        <p class="kicker">06 · Status</p>
+        <p class="kicker">08 · Status</p>
         <h2>Built in public at Supabase Builder Day.</h2>
         <p class="section-lede">
-          This repo is the first milestone: the spec, the landing page, and a working
-          YAML runner. The hosted runtime is next. No vaporware claims.
+          The goal: an open-source CLI that anyone can install and point at their
+          own Supabase. No central account. No shared database. This repo is the
+          first milestone: the spec, the landing page, the viewer prototype, and a
+          working YAML runner. The BYO Supabase runtime is next. No vaporware claims.
         </p>
       </div>
 
@@ -400,29 +550,36 @@
         <div class="roadmap-item">
           <span class="roadmap-tag">v0.1</span>
           <div>
-            <h3><code>earth watch</code> in earth-cli</h3>
-            <p>Local mode: apply, run, get, list, delete. The same spec, inside the CLI you already use.</p>
+            <h3><code>earth watch init</code></h3>
+            <p>Apply the schema, RLS, Edge Function, and Cron to your own Supabase project. Print the SQL for audit.</p>
           </div>
         </div>
         <div class="roadmap-item">
           <span class="roadmap-tag">v0.2</span>
           <div>
-            <h3>Supabase + share page + TTL</h3>
-            <p>One project, RLS, a read-only <code>/w/:slug</code> page, and a cron job that expires and purges.</p>
+            <h3><code>earth watch apply</code></h3>
+            <p>Resolve the observation into a plan, create the watch, share tokens, TTL, and the first run.</p>
           </div>
         </div>
         <div class="roadmap-item">
           <span class="roadmap-tag">v0.3</span>
           <div>
-            <h3>Hosted runtime</h3>
-            <p>Supabase Cron + Edge Function executes the resolved plan. YAML in Git, runs on schedule, no laptop required.</p>
+            <h3><code>earth watch viewer deploy</code></h3>
+            <p>Deploy a static viewer to your Vercel, GitHub Pages, or Supabase Storage. Pick a layout; get a URL.</p>
+          </div>
+        </div>
+        <div class="roadmap-item">
+          <span class="roadmap-tag">v0.4</span>
+          <div>
+            <h3>Workspaces + custom domains</h3>
+            <p>Handles, themes, and custom domains on your own viewer. Still no central account.</p>
           </div>
         </div>
         <div class="roadmap-item">
           <span class="roadmap-tag">v1.0</span>
           <div>
-            <h3>Teams, providers, alerts</h3>
-            <p>More EO providers, thresholds and webhooks, quotas, and shared workspaces.</p>
+            <h3>Providers, alerts, teams</h3>
+            <p>More EO providers, threshold webhooks, team workspaces, and viewer themes.</p>
           </div>
         </div>
       </div>
@@ -440,7 +597,7 @@
           </svg>
           <span>earthwatch</span>
         </a>
-        <p class="footer-note">Ephemeral Earth observation, defined as code.</p>
+        <p class="footer-note">Open-source Earth observation infrastructure. Your Supabase, your viewer, your data.</p>
       </div>
       <div class="footer-links">
         <a href="https://github.com/oscarhugopaz/earthwatch" target="_blank" rel="noopener">GitHub</a>
@@ -450,7 +607,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>Built on <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">earth-cli</a>. Data from Copernicus. Watches expire; the idea doesn't.</span>
+      <span>Open source. No central account. Built on <a href="https://github.com/oscarhugopaz/earth-cli" target="_blank" rel="noopener">earth-cli</a> and Copernicus.</span>
       <span>An independent project. Not affiliated with Earthwatch Institute.</span>
     </div>
   </footer>

@@ -288,11 +288,31 @@ async function loadData() {
   }
 }
 
+function setupViewerTabs() {
+  const tabs = Array.from(document.querySelectorAll("[data-viewer-tab]"));
+  const panels = Array.from(document.querySelectorAll("[data-viewer-panel]"));
+  if (!tabs.length || !panels.length) return;
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.getAttribute("data-viewer-tab");
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panels.forEach((panel) => {
+        panel.classList.toggle("active", panel.getAttribute("data-viewer-panel") === key);
+      });
+    });
+  });
+}
+
 function setupCopyButtons() {
   const texts = {
     "yaml-spec": document.getElementById("yaml-spec")?.innerText || "",
-    "cli-commands": "earth watch apply -f earthwatch.yaml\nearth watch get vineyard --watch\nearth watch list\nearth watch delete vineyard",
-    "git-commands": "git add earthwatch.yaml\ngit commit -m \"watch: vineyard\"\ngit push"
+    "cli-commands": "earth watch init --supabase <project>\nearth watch apply -f earthwatch.yaml\nearth watch viewer deploy --target vercel\nearth watch get vineyard --watch",
+    "file-commands": "earth watch up -f earthwatch.yaml --viewer vercel"
   };
 
   document.querySelectorAll("[data-copy]").forEach((button) => {
@@ -326,6 +346,7 @@ function setupCopyButtons() {
 
 async function init() {
   setupCopyButtons();
+  setupViewerTabs();
   const data = await loadData();
   renderLanding(data);
   renderViewer(data);
