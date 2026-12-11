@@ -18,11 +18,11 @@ $ earth watch up -f earthwatch.yaml --viewer vercel
   first run queued · expires in 14d
 ```
 
-**Status: v0.** This repository was started at Supabase Builder Day. The first
-milestone is the spec, the landing page, a static viewer, and a thin YAML
-runner that calls [`earth-cli`](https://github.com/oscarhugopaz/earth-cli). The
-BYO Supabase runtime, the `earth watch` subcommand, and the viewer deployer are
-next.
+**Status: v0 + Phase 1 blueprint.** This repository was started at Supabase
+Builder Day. Phase 0 shipped the spec, landing page, static viewer, and a thin
+YAML runner. Phase 1 adds the Supabase schema, RLS, quotas, TTL, share-token
+RPC, and the resolved-plan contract. The Edge Function, `earth watch init`, and
+the viewer deployer are next. See [PLAN.md](PLAN.md) for the phases.
 
 - Landing page: <https://oscarhugopaz.github.io/earthwatch/>
 - Viewer prototype: <https://oscarhugopaz.github.io/earthwatch/viewer.html>
@@ -57,6 +57,27 @@ Earthwatch is infrastructure, not a SaaS:
 The CLI is the installer and the control plane. It runs locally with your
 credentials and never sends your data to a central service. `--print` and
 `--dry-run` show the SQL and the commands before applying them.
+
+## Supabase blueprint
+
+The [`supabase/`](supabase/) folder is the backend that `earth watch init` will
+apply to your project:
+
+- [`migrations/20261210000100_init.sql`](supabase/migrations/20261210000100_init.sql):
+  tables, RLS, quotas, TTL, share-token RPC, and the runner claim function.
+- [`docs/plan.md`](docs/plan.md): the portable resolved-plan contract.
+- [`schema/plan.schema.json`](schema/plan.schema.json): JSON Schema for a plan.
+- [`examples/plan.ndvi.json`](examples/plan.ndvi.json): a real NDVI plan.
+
+Manual apply today:
+
+```console
+$ supabase link --project-ref <project-ref>
+$ supabase db push
+```
+
+The CLI will wrap this, deploy the Edge Function, set the CDSE secrets, and
+create the cron schedule. There is no central database to opt into.
 
 ## A watch
 

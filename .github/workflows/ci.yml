@@ -24,3 +24,37 @@ jobs:
           ./bin/earthwatch validate examples/vineyard.yaml
           ./bin/earthwatch validate examples/rotterdam-flood.yaml
           ./bin/earthwatch validate examples/santiago-heat.yaml
+
+  blueprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate SQL
+        run: |
+          npm install --no-save pgsql-parser
+          node <<'NODE'
+          const { parse } = require('pgsql-parser');
+          const fs = require('fs');
+          const sql = fs.readFileSync('supabase/migrations/20261210000100_init.sql', 'utf8');
+          const ast = parse(sql);
+          console.log(`SQL parsed: ${ast.stmts ? ast.stmts.length : 'ok'} statements`);
+          NODE
+      - name: Validate plan schema and example
+        run: |
+          npm install --no-save ajv
+          node <<'NODE'
+          const Ajv2020 = require('ajv/dist/2020');
+          const fs = require('fs');
+          const schema = JSON.parse(fs.readFileSync('schema/plan.schema.json', 'utf8'));
+          const example = JSON.parse(fs.readFileSync('examples/plan.ndvi.json', 'utf8'));
+          const ajv = new Ajv2020({ allErrors: true, strict: false });
+          const validate = ajv.compile(schema);
+          if (!validate(example)) {
+            console.error(JSON.stringify(validate.errors, null, 2));
+            process.exit(1);
+          }
+          console.log('Plan example valid');
+          NODE
