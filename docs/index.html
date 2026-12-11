@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earthwatch — Supabase Builder Day Santiago</title>
+  <meta name="description" content="This repository was created for Supabase Builder Day Santiago. The full Earth CLI, including Earthwatch, now lives at oscarhugopaz/earth-cli.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07100c;
+      --panel: #0d1b14;
+      --line: rgba(200, 245, 106, 0.18);
+      --line-soft: rgba(232, 241, 234, 0.09);
+      --text: #e8f1ea;
+      --muted: #8fa89a;
+      --dim: #5f7a6b;
+      --accent: #c8f56a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 0%, rgba(94, 234, 212, 0.08), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 90% 0%, rgba(200, 245, 106, 0.07), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(200, 245, 106, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200, 245, 106, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 10%, transparent 78%);
+    }
+    main {
+      position: relative;
+      width: min(760px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: clamp(56px, 10vw, 110px) 0 72px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 44px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .brand svg { width: 26px; height: 26px; color: var(--accent); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+    }
+    h1 em { color: var(--accent); font-style: normal; }
+    .lede {
+      max-width: 620px;
+      margin: 0 0 36px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+    .links {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+    .link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 15px 17px;
+      border: 1px solid var(--line-soft);
+      border-radius: 12px;
+      background: rgba(13, 27, 20, 0.62);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+    .link-card:hover {
+      border-color: var(--accent);
+      background: rgba(200, 245, 106, 0.055);
+      transform: translateY(-1px);
+    }
+    .link-card span:first-child {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .link-card strong { font-size: 0.88rem; font-weight: 500; }
+    .link-card small { color: var(--dim); font-family: var(--mono); font-size: 0.6rem; }
+    .arrow { color: var(--accent); font-family: var(--mono); }
+    .note {
+      margin: 0;
+      padding-top: 22px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--dim);
+      font-size: 0.78rem;
+      line-height: 1.65;
+    }
+    .note strong { color: var(--muted); font-weight: 500; }
+    footer {
+      margin-top: 52px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="https://github.com/oscarhugopaz/earth-cli">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="5.5" fill="currentColor"/>
+        <ellipse cx="16" cy="16" rx="14" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-28 16 16)"/>
+        <circle cx="27.5" cy="8.5" r="1.8" fill="currentColor"/>
+      </svg>
+      <span>earthwatch</span>
+    </a>
+
+    <div class="badge"><span class="dot"></span> Supabase Builder Day Santiago</div>
+
+    <h1>This repository was created for <em>Supabase Builder Day Santiago</em>.</h1>
+    <p class="lede">
+      It exists to satisfy the same-day repository rule. The full Earth CLI,
+      including Earthwatch, now lives in <strong>earth-cli</strong>.
+    </p>
+
+    <div class="links">
+      <a class="link-card" href="https://github.com/oscarhugopaz/earth-cli">
+        <span><strong>Earth CLI</strong><small>github.com/oscarhugopaz/earth-cli</small></span>
+        <span class="arrow">↗</span>
+      </a>
+      <a class="link-card" href="https://github.com/oscarhugopaz/earth-cli/tree/main/watch">
+        <span><strong>Earthwatch docs</strong><small>earth-cli/watch</small></span>
+        <span class="arrow">↗</span>
+      </a>
+      <a class="link-card" href="https://github.com/oscarhugopaz/earth-cli/tree/main/watch/supabase">
+        <span><strong>Supabase blueprint</strong><small>earth-cli/watch/supabase</small></span>
+        <span class="arrow">↗</span>
+      </a>
+    </div>
+
+    <p class="note">
+      <strong>Earthwatch</strong> is an open-source CLI and reference stack for
+      ephemeral Earth observation. It runs on your own Supabase project and your
+      own hosting; there is no central account.
+    </p>
+
+    <footer>No central account. No shared database. Bring your own Supabase.</footer>
+  </main>
+</body>
+</html>
