@@ -1,6 +1,6 @@
 # Earthwatch
 
-This repository was created for **Supabase Builder Day Santiago** to satisfy the same-day repository rule.
+This repository was created for **Supabase Builder Day Santiago 2026** to satisfy the same-day repository rule.
 
 The full Earth CLI, including Earthwatch, now lives here:
 
