@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>earth watch</title>
-  <meta name="description" content="earth watch is part of earth-cli, an open-source CLI and reference stack for ephemeral Earth observation. It runs on your own Supabase project and your own hosting; there is no central account.">
+  <meta name="description" content="earth watch is part of earth-cli, an open-source CLI and reference stack for ephemeral Earth observation. It runs on your own Supabase project and publishes its viewer with Plak; there is no central account.">
   <style>
     :root {
       color-scheme: dark;
@@ -101,7 +101,7 @@
       <li><strong>Supabase blueprint:</strong> <a href="https://github.com/oscarhugopaz/earth-cli/tree/main/watch/supabase">https://github.com/oscarhugopaz/earth-cli/tree/main/watch/supabase</a></li>
     </ul>
 
-    <p><code>earth watch</code> is part of <strong>earth-cli</strong>, an open-source CLI and reference stack for ephemeral Earth observation. It runs on your own Supabase project and your own hosting; there is no central account.</p>
+    <p><code>earth watch</code> is part of <strong>earth-cli</strong>, an open-source CLI and reference stack for ephemeral Earth observation. It runs on your own <a href="https://supabase.com">Supabase</a> project, and publishes its viewer with <a href="https://plak.io">Plak</a>; there is no central account.</p>
 
     <h2>What Supabase does</h2>
 
@@ -114,7 +114,15 @@
       <li><strong>Direct reads</strong> let the viewer read your project with the anon key and RLS, or the share-token RPC.</li>
     </ul>
 
-    <p>Copernicus computes the index; Supabase stores the plan, triggers execution, and keeps the series. No central account. No shared database.</p>
+    <h2>What Plak does</h2>
+
+    <p><a href="https://plak.io">Plak</a> publishes the viewer. With <a href="https://plak.sh">Plak CLI</a> installed, <code>earth watch viewer deploy --target plak</code> pushes the static viewer through <code>plak push</code> to your attached Plak remote:</p>
+    <ul>
+      <li><code>plak remote attach prod earth</code></li>
+      <li><code>earth watch viewer deploy --target plak --url https://earth.example.com</code></li>
+    </ul>
+
+    <p>Copernicus computes the index; Supabase stores the plan, triggers execution, and keeps the series; Plak publishes the viewer. No central account. No shared database.</p>
   </main>
 </body>
 </html>
