@@ -1,8 +1,8 @@
 # earth watch
 
-Developer-friendly CLI for programmable Earth observation using Supabase as backend and Plak for publishing.
+Developer-friendly CLI for programmable Earth observation using [Supabase](https://supabase.com) as backend and [Plak](https://plak.io) for publishing.
 
-This repository was created for **Supabase Builder Day Santiago 2026** to satisfy the same-day repository rule.
+*This repository was created for Supabase Builder Day Santiago 2026 to satisfy the same-day repository rule.*
 
 The full Earth CLI lives here:
 
