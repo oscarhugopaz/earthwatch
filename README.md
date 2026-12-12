@@ -2,6 +2,8 @@
 
 This repository was created for **Supabase Builder Day Santiago 2026** to satisfy the same-day repository rule.
 
+Developer-friendly CLI for programmable Earth observation using Supabase as backend and Plak for publishing.
+
 The full Earth CLI lives here:
 
 - **Earth CLI:** https://github.com/oscarhugopaz/earth-cli
